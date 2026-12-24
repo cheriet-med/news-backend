@@ -814,6 +814,7 @@ class Banner(models.Model):
     SLOTS = [(s, s) for s in (
         "home-top", "home-side",
         "single-side-1", "single-side-2", "single-bottom",
+        "homeside-1", "homeside-2" , "home-middle-1", "home-middle-2",
     )]
     slot = models.CharField(max_length=30, choices=SLOTS, unique=True)
     file = models.FileField(upload_to="banners/", validators=[
