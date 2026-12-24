@@ -1837,3 +1837,56 @@ class BannerView(APIView):
         banner.file.delete(save=False)
         banner.delete()
         return Response(status=204)
+
+
+
+
+
+
+
+PAGE_NAMES = ["privacy-policy", "terms-and-conditions", "cookies", "about-us"]
+ 
+class PageContentView(APIView):
+    authentication_classes = [TokenAuthentication]
+ 
+    def get_permissions(self):
+        return [] if self.request.method in SAFE_METHODS else [IsAdminUser()]
+ 
+    def find(self, name):
+        if name not in PAGE_NAMES:
+            raise Http404
+        return Pages.objects.filter(name=name).first() or Pages(name=name)
+ 
+    def get(self, request, name):
+        return Response(PageContentSerializer(self.find(name)).data)
+ 
+    def put(self, request, name):  # creates the page on first save
+        s = PageContentSerializer(self.find(name), data=request.data, partial=True)
+        s.is_valid(raise_exception=True)
+        s.save()
+        return Response(s.data)
+
+
+
+
+SOCIAL_NAMES = ["facebook", "twitter", "instagram", "linkedin", "youtube", "tiktok", "pinterest", "reddit", "snapchat", "whatsapp", "telegram", "discord", "medium", "quora", "tumblr", "vimeo", "flickr", "vk", "wechat", "line", "kakao", "skype", "slack", "github", "gitlab", "bitbucket", "linkedIn", "xing", "meetup", "dribbble", "behance", "deviantart", "soundcloud", "bandcamp", "mixcloud", "anchor", "podbean", "stitcher", "overcast", "castbox", "playerfm", "podchaser", "podtail", "podyssey", "podcastaddict", "pocketcasts", "radioPublic", "spotify-podcast", "apple-podcast"]
+ 
+class SocialContentView(APIView):
+    authentication_classes = [TokenAuthentication]
+ 
+    def get_permissions(self):
+        return [] if self.request.method in SAFE_METHODS else [IsAdminUser()]
+ 
+    def find(self, name):
+        if name not in SOCIAL_NAMES:
+            raise Http404
+        return Social.objects.filter(name=name).first() or Social(name=name)
+ 
+    def get(self, request, name):
+        return Response(SocialSerializer(self.find(name)).data)
+ 
+    def put(self, request, name):  # creates the page on first save
+        s = SocialSerializer(self.find(name), data=request.data, partial=True)
+        s.is_valid(raise_exception=True)
+        s.save()
+        return Response(s.data)

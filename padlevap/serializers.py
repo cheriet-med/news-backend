@@ -185,3 +185,21 @@ class BannerSerializer(serializers.ModelSerializer):
         if f.size > 8 * 1024 * 1024:
             raise serializers.ValidationError("Max file size is 8 MB.")
         return f
+
+
+
+LANGS = ["en", "ar", "de", "es", "fr", "it", "nl", "pt", "ru", "sv"]
+ 
+class PageContentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pages
+        fields = ["name"] + [f"content_{l}" for l in LANGS]
+        read_only_fields = ["name"]
+
+
+
+
+class SocialSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Social
+        fields = '__all__'  # Serialize all fields in the model

@@ -88,6 +88,9 @@ urlpatterns = [
    path('pagesid/<int:pk>', Pagesid.as_view()),
 
    path("api/banners/<slug:slot>/", BannerView.as_view()),
+
+   path("api/page-content/<slug:name>/", PageContentView.as_view()),
+   path("api/social-content/<slug:name>/", SocialContentView.as_view()),
 ]
 
 
