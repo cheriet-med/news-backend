@@ -5,7 +5,7 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, Permis
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
-
+from django.core.validators import FileExtensionValidator
 from .util.slugs import make_slug
 from .util.images import convert_to_avif
 
@@ -807,3 +807,37 @@ class ScheduledEmail(models.Model):
 
     def __str__(self):
         return self.email
+
+
+
+class Banner(models.Model):
+    SLOTS = [(s, s) for s in (
+        "home-top", "home-side",
+        "single-side-1", "single-side-2", "single-bottom",
+    )]
+    slot = models.CharField(max_length=30, choices=SLOTS, unique=True)
+    file = models.FileField(upload_to="banners/", validators=[
+        FileExtensionValidator(["jpg", "jpeg", "png", "webp", "gif", "mp4", "webm"])
+    ])
+    link = models.URLField(blank=True)
+
+
+
+
+class Pages(models.Model):
+    name = models.CharField(max_length=100)
+    content_en = models.CharField(max_length=100000,blank=True, null=True)
+    content_ar = models.CharField(max_length=100000,blank=True, null=True)
+    content_de = models.CharField(max_length=100000,blank=True, null=True)
+    content_es = models.CharField(max_length=100000,blank=True, null=True)
+    content_fr = models.CharField(max_length=100000,blank=True, null=True)
+    content_it = models.CharField(max_length=100000,blank=True, null=True)
+    content_nl = models.CharField(max_length=100000,blank=True, null=True)
+    content_pt = models.CharField(max_length=100000,blank=True, null=True)
+    content_ru = models.CharField(max_length=100000,blank=True, null=True)
+    content_sv = models.CharField(max_length=100000,blank=True, null=True)
+    
+    def __str__(self):
+        return self.name
+
+    

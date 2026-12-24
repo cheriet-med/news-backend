@@ -165,3 +165,23 @@ class EmailSerializer(serializers.ModelSerializer):
     class Meta:
         model = ScheduledEmail
         fields = ['email', 'language', 'name']
+
+
+
+class PagesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pages
+        fields = ['name', 'content_en', 'content_ar', 'content_de', 'content_es', 'content_fr', 'content_it', 'content_nl', 'content_pt', 'content_ru', 'content_sv']
+
+class BannerSerializer(serializers.ModelSerializer):
+    file = serializers.FileField(use_url=False, required=False,
+                                 validators=Banner._meta.get_field("file").validators)
+
+    class Meta:
+        model = Banner
+        fields = ["file", "link"]
+
+    def validate_file(self, f):
+        if f.size > 8 * 1024 * 1024:
+            raise serializers.ValidationError("Max file size is 8 MB.")
+        return f

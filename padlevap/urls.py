@@ -81,6 +81,13 @@ urlpatterns = [
 
     path('auth/email-login/', email_login_or_register, name='email-login-or-register'),
 
+
+
+
+   path('pageslobal/', PagesGlobal.as_view(), name='pages'),
+   path('pagesid/<int:pk>', Pagesid.as_view()),
+
+   path("api/banners/<slug:slot>/", BannerView.as_view()),
 ]
 
 

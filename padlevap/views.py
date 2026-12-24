@@ -18,7 +18,7 @@ from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
 from django.template.loader import render_to_string
-
+from .models import Banner
 from django.utils import timezone
 
 from rest_framework.filters import SearchFilter
@@ -1726,3 +1726,114 @@ def email_login_or_register(request):
             'message': 'New account created successfully'
         }, status=status.HTTP_201_CREATED)
 
+
+
+
+# pages
+
+
+
+class PagesGlobal(mixins.ListModelMixin,
+                  mixins.CreateModelMixin,
+                  generics.GenericAPIView):
+                authentication_classes = [TokenAuthentication]
+                permission_classes = [IsAuthenticated]
+                queryset = Pages.objects.all()
+                serializer_class = PagesSerializer
+                filter_backends = [SearchFilter]
+                search_fields = ['name']
+
+                def post(self, request, *args, **kwargs):
+                    return self.create(request, *args, **kwargs)
+
+                def get(self, request, format=None):
+                    snippets = self.filter_queryset(self.get_queryset()).order_by('-id')
+                    serializer = PagesSerializer(snippets, many=True)
+                    return Response(serializer.data)
+
+
+
+class Pagesid(APIView):
+    """
+    Retrieve, update or delete a snippet instance.
+    """
+    def get_object(self, pk):
+        try:
+            return Pages.objects.get(pk=pk)
+        except Pages.DoesNotExist:
+            raise Http404
+
+    def get(self, request, pk, format=None):
+        snippet = self.get_object(pk)
+        serializer = PagesSerializer(snippet)
+        return Response(serializer.data)
+
+    def put(self, request, pk, format=None):
+        snippet = self.get_object(pk)
+        serializer = PagesSerializer(snippet, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    
+  
+    def delete(self, request, pk, format=None):
+        snippet = self.get_object(pk)
+        snippet.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+
+class BannerView(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+ 
+    def get_permissions(self):
+        # GET is public, everything else is staff only
+        return [] if self.request.method in SAFE_METHODS else [IsAdminUser()]
+ 
+    def find(self, slot):
+        if slot not in dict(Banner.SLOTS):
+            raise Http404
+        return Banner.objects.filter(slot=slot).first()
+ 
+    def payload(self, banner):
+        return {
+            "can_edit": self.request.user.is_staff,
+            "file": banner.file.url if banner else None,
+            "link": banner.link if banner else "",
+        }
+ 
+    def save(self, slot, banner):
+        old_file = banner.file.name if banner else None
+        s = BannerSerializer(banner, data=self.request.data, partial=bool(banner))
+        s.is_valid(raise_exception=True)
+        if not banner and "file" not in s.validated_data:
+            raise serializers.ValidationError({"file": ["Choose a file."]})
+        saved = s.save(slot=slot)
+        if old_file and old_file != saved.file.name:
+            saved.file.storage.delete(old_file)  # remove the replaced file
+        return saved
+ 
+    def get(self, request, slot):
+        return Response(self.payload(self.find(slot)))
+ 
+    def post(self, request, slot):  # create, or replace what is there
+        banner = self.find(slot)
+        status = 200 if banner else 201
+        return Response(self.payload(self.save(slot, banner)), status=status)
+ 
+    def patch(self, request, slot):  # update an existing banner only
+        banner = self.find(slot)
+        if not banner:
+            raise Http404
+        return Response(self.payload(self.save(slot, banner)))
+ 
+    def delete(self, request, slot):
+        banner = self.find(slot)
+        if not banner:
+            raise Http404
+        banner.file.delete(save=False)
+        banner.delete()
+        return Response(status=204)
