@@ -20,7 +20,7 @@ from rest_framework import viewsets
 from django.template.loader import render_to_string
 from .models import Banner
 from django.utils import timezone
-
+from rest_framework.permissions import SAFE_METHODS, IsAdminUser
 from rest_framework.filters import SearchFilter
 from django_filters.rest_framework import DjangoFilterBackend
 
